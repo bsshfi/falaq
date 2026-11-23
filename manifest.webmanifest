@@ -1,6 +1,6 @@
 {
-  "name": "فلق | Falaq",
-  "short_name": "فلق | Falaq",
+  "name": "فلق | FALAQ",
+  "short_name": "فلق | FALAQ",
   "description": "مواقيت الصلاة والقبلة ومنازل القمر، يعمل بدون إنترنت",
   "lang": "ar",
   "dir": "rtl",
@@ -9,7 +9,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0F1830",
-  "theme_color": "#0F1830",
+  "theme_color": "#7fa6c6",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

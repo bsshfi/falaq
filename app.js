@@ -1,7 +1,7 @@
-/* فَلَق | FALAQ — واجهة التطبيق */
+/* فلق | FALAQ — واجهة التطبيق */
 (function () {
   'use strict';
-  const VERSION = '2.3';
+  const VERSION = '2.4';
   const A = window.Astro;
   const $ = s => document.querySelector(s);
   const DAY = 864e5;
@@ -130,7 +130,7 @@
     D = window.I18N[S.lang === 'en' ? 'en' : 'ar'];
     const h = document.documentElement;
     h.lang = isEn() ? 'en' : 'ar'; h.dir = isEn() ? 'ltr' : 'rtl';
-    document.title = 'فلق | Falaq';
+    document.title = 'فلق | FALAQ';
     document.querySelectorAll('[data-t]').forEach(e => { e.textContent = L(e.dataset.t); });
     document.querySelectorAll('[data-ta]').forEach(e => { e.setAttribute('aria-label', L(e.dataset.ta)); });
     $('#dial').setAttribute('aria-label', L('dialLabel'));
@@ -784,11 +784,11 @@
     off.querySelectorAll('button').forEach(b => b.onclick = () => { S.compassOffset = norm180(S.compassOffset + +b.dataset.d); save(); renderSettings(); });
     renderNotify();
     $('#setLocVal').textContent = S.loc.source === 'default' ? L('defaultLoc') : locLabel();
-    $('#verVal').textContent = L('version', num(VERSION));
+    $('#verVal').textContent = num(VERSION);
     $('#aboutVer').textContent = L('aboutVer', num(VERSION));
   }
 
-  /* ---------- الإشعارات (عبر wamd-push.js المشترك مع سهم وخُطى) ---------- */
+  /* ---------- الإشعارات (عبر wamd-push.js المشترك مع سهم وخطى) ---------- */
   const P = window.WamdPush;
   function ntfStatus() {
     const st = P.status();
@@ -978,7 +978,7 @@
   const INSTALL_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A9BD8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 7.5v6M9.5 11l2.5 2.5 2.5-2.5"/></svg>';
   const DOTS_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#5A9BD8" stroke-width="1.6"/><circle cx="7.5" cy="12" r="1.5" fill="#5A9BD8"/><circle cx="12" cy="12" r="1.5" fill="#5A9BD8"/><circle cx="16.5" cy="12" r="1.5" fill="#5A9BD8"/></svg>';
   const ADD_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A9BD8" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
-  // شاشة الترحيب: تظهر كل مرة يُفتح فيها فَلَق من متصفح الجوال
+  // شاشة الترحيب: تظهر كل مرة يُفتح فيها فلق من متصفح الجوال
   function renderGate() {
     const g = $('#gate'); if (!g || g.hidden) return;
     const ol = arr => '<ol class="steps">' + arr.map(x => '<li><span>' + x + '</span></li>').join('') + '</ol>';
@@ -1050,9 +1050,9 @@
   $('#setGps').onclick = () => useGPS(false);
   $('#setCity').onclick = openLocation;
   $('#setInstall').onclick = openInstall;
-  /* حول التطبيق، المشاركة، التواصل، الخصوصية (نفس خُطى) */
+  /* حول التطبيق، المشاركة، التواصل، الخصوصية (نفس خطى) */
   const APP_URL = 'https://falaq.wamdarc.com/', MAIL = 'falaq@wamdarc.com';
-  const appName = () => isEn() ? 'FALAQ | فلق' : 'فلق | Falaq';
+  const appName = () => isEn() ? 'فلق | FALAQ' : 'فلق | FALAQ';
   $('#setAbout').onclick = () => {
     const logo = $('.about .wamd').outerHTML;
     sheet('<div class="ab-hero"><img src="icons/icon-192.png" alt=""><h2>' + appName() + '</h2><div class="v">v' + num(VERSION) + '</div><div class="ab-tag">' + L('aboutTag') + '</div></div>' +

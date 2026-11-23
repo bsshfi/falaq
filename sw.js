@@ -1,5 +1,5 @@
-/* فَلَق — يعمل بدون إنترنت. غيّر رقم الإصدار مع كل تحديث */
-const VERSION = 'falaq-2.3';
+/* فلق — يعمل بدون إنترنت. غيّر رقم الإصدار مع كل تحديث */
+const VERSION = 'falaq-2.4';
 const SHELL = ['./', 'index.html', 'app.js', 'astro.js', 'i18n.js', 'azkar.js', 'wamd-push.js', 'wamd-stats.js', 'wamd-cfg.js', 'wmm.js', 'privacy.html', 'manifest.webmanifest', 'icons/wamdarc-light.png', 'icons/wamdarc-dark.png',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/icon-maskable-512.png'];
 
@@ -35,7 +35,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
   const ar = d.lang !== 'en';
-  e.waitUntil(self.registration.showNotification(d.title || (ar ? 'فَلَق' : 'Falaq'), {
+  e.waitUntil(self.registration.showNotification(d.title || (ar ? 'فلق' : 'FALAQ'), {
     body: d.body || '', tag: d.tag || 'falaq', lang: ar ? 'ar' : 'en', dir: ar ? 'rtl' : 'ltr',
     icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url || './' }
   }));

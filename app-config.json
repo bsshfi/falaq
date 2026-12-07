@@ -1,0 +1,13 @@
+{
+  "android": {
+    "minBuild": 0,
+    "latestBuild": 102,
+    "title": "فيه تحديث جديد 🎉",
+    "message": "فيه نسخة أحدث من فلق | FALAQ ✨ حدّثها عشان توصلك آخر الإضافات.",
+    "url": "https://github.com/bsshfi/falaq/releases/download/android-test/falaq-test.apk"
+  },
+  "play": {
+    "minBuild": 0,
+    "latestBuild": 0
+  }
+}

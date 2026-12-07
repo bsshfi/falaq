@@ -83,7 +83,7 @@ class WamdStats with WidgetsBindingObserver {
     final b = jsonEncode({
       'app': app, 'dev': _dev, 'ev': ev, 'ch': channel, 'inst': 1,
       'plat': Platform.isIOS ? 'ios' : (Platform.isAndroid ? 'android' : 'desktop'),
-      'osv': _osv(), 'ver': _ver, 'build': _build, 'hb': hb, 'lang': app.en ? 'en' : 'ar',
+      'osv': _osv(), 'ver': _ver, 'build': _build, 'hb': hb, 'lang': App.i.en ? 'en' : 'ar',
     });
     http.post(Uri.parse(api), headers: {'Content-Type': 'text/plain'}, body: b).timeout(const Duration(seconds: 10)).catchError((_) => http.Response('', 0));
   }

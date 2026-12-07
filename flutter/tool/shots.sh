@@ -7,6 +7,7 @@ until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep
 sleep 40
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+adb shell cmd alarm set-timezone Asia/Riyadh || true
 adb shell wm density 440
 adb shell settings put system font_scale 1.0
 adb install -r build/app/outputs/flutter-apk/app-release.apk

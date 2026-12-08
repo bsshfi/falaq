@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_compass/flutter_compass.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 
 import '../astro.dart' as A;
 import '../core.dart';
@@ -18,6 +19,8 @@ class QiblaView extends StatefulWidget {
 
 class _QiblaViewState extends State<QiblaView> {
   StreamSubscription<CompassEvent>? _sub;
+  StreamSubscription<MagnetometerEvent>? _mag;
+  final _field = <(int, double)>[]; // شدة المجال المغناطيسي (ميكروتسلا) آخر ثانيتين
   double? heading; // من الشمال الحقيقي
   double? acc;
   final _samples = <(int, double)>[];
@@ -50,6 +53,18 @@ class _QiblaViewState extends State<QiblaView> {
       acc = e.accuracy;
       setState(() => heading = hd);
     });
+    // مقياس المغناطيسية: شدة المجال الطبيعية للأرض ٢٥–٦٥ ميكروتسلا. لو برّا هالمدى أو تتغير وأنت تلف الجوال
+    // فالبوصلة متأثرة بمعادن أو غير معايَرة، حتى لو النظام يقول إنها دقيقة
+    try {
+      _mag = magnetometerEventStream(samplingPeriod: SensorInterval.uiInterval).listen((e) {
+        final f = math.sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
+        final now = DateTime.now().millisecondsSinceEpoch;
+        _field.add((now, f));
+        while (_field.isNotEmpty && now - _field.first.$1 > 2000) {
+          _field.removeAt(0);
+        }
+      }, onError: (_) {});
+    } catch (_) {}
     _noRead = Timer(const Duration(milliseconds: 2500), () {
       if (heading == null && mounted) toast(context, app.L('noCompassReading'));
     });
@@ -58,29 +73,49 @@ class _QiblaViewState extends State<QiblaView> {
   @override
   void dispose() {
     _sub?.cancel();
+    _mag?.cancel();
     _noRead?.cancel();
     super.dispose();
   }
 
-  // الجودة: 4 ممتازة، 3 جيدة، 2 متوسطة، 1 ضعيفة
+  // الجودة: 4 ممتازة، 3 جيدة، 2 متوسطة، 1 ضعيفة — أقل قيمة من: حالة المعايرة في النظام، شدة المجال المغناطيسي وثباته، وثبات الاتجاه
   int? _quality() {
     final now = DateTime.now().millisecondsSinceEpoch;
     if (now - _lastQual < 500) return _qual;
     _lastQual = now;
+    final qs = <int>[];
+    // حالة المعايرة من النظام (flutter_compass: عالية ١٥، متوسطة ٣٠، منخفضة ٤٥)
     if (acc != null && acc! > 0) {
       final a = acc!;
-      _qual = a <= 10 ? 4 : a <= 20 ? 3 : a <= 35 ? 2 : 1;
-      return _qual;
+      qs.add(a <= 15 ? 4 : a <= 30 ? 2 : 1);
     }
-    if (_samples.length < 4) return _qual;
-    var sx = 0.0, sy = 0.0;
-    for (final s in _samples) {
-      sx += math.cos(s.$2 * math.pi / 180);
-      sy += math.sin(s.$2 * math.pi / 180);
+    // شدة المجال وثباته
+    if (_field.length >= 5) {
+      final fs = _field.map((x) => x.$2).toList();
+      final mean = fs.reduce((a, b) => a + b) / fs.length;
+      var v = 0.0;
+      for (final f in fs) {
+        v += (f - mean) * (f - mean);
+      }
+      final sd = math.sqrt(v / fs.length);
+      qs.add(mean >= 30 && mean <= 60 ? 4 : mean >= 25 && mean <= 66 ? 3 : mean >= 18 && mean <= 80 ? 2 : 1);
+      qs.add(sd < 1.5 ? 4 : sd < 3 ? 3 : sd < 6 ? 2 : 1);
     }
-    final r = math.min(1.0, math.sqrt(sx * sx + sy * sy) / _samples.length);
-    final sd = math.sqrt(-2 * math.log(math.max(r, 1e-9))) * 180 / math.pi;
-    _qual = sd < 2 ? 4 : sd < 5 ? 3 : sd < 10 ? 2 : 1;
+    // ثبات الاتجاه (الاهتزاز)
+    if (_samples.length >= 4) {
+      var sx = 0.0, sy = 0.0;
+      for (final s in _samples) {
+        sx += math.cos(s.$2 * math.pi / 180);
+        sy += math.sin(s.$2 * math.pi / 180);
+      }
+      final r = math.min(1.0, math.sqrt(sx * sx + sy * sy) / _samples.length);
+      final sd = math.sqrt(-2 * math.log(math.max(r, 1e-9))) * 180 / math.pi;
+      qs.add(sd < 2 ? 4 : sd < 5 ? 3 : sd < 10 ? 2 : 1);
+    }
+    if (qs.isEmpty) return _qual;
+    final q = qs.reduce(math.min);
+    // ننزل فوراً، ونطلع درجة وحدة كل مرة (عشان ما تتذبذب)
+    _qual = _qual == null || q < _qual! ? q : math.min(q, _qual! + 1);
     return _qual;
   }
 

@@ -24,7 +24,15 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await app.init();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  WamdStats.start('falaq');
+  // أزرار الجوال تحت (رجوع/الرئيسية/القائمة) مخفية، وشريط الساعة فوق ظاهر
+  hideNavBar();
+  // إذا سحب من تحت وطلعت الأزرار، نخفيها بعد ٣ ثواني
+  SystemChrome.setSystemUIChangeCallback((_) async {
+    if (DateTime.now().millisecondsSinceEpoch - _navHidAt < 1500) return;
+    _navT?.cancel();
+    _navT = Timer(const Duration(seconds: 3), hideNavBar);
+  });
+  if (!demo) WamdStats.start('falaq');
   runApp(const FalaqApp());
 }
 
@@ -54,7 +62,24 @@ class FalaqApp extends StatelessWidget {
           locale: Locale(app.en ? 'en' : 'ar'),
           supportedLocales: const [Locale('ar'), Locale('en')],
           localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
-          builder: (c, child) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.noScaling), child: child!),
+          builder: (c, child) {
+            final mq = MediaQuery.of(c);
+            // الخطوط بنفس مقاسات الويب (px = dp)، نتجاهل تكبير خط الجوال، ونصغّر شوي على الجوالات الضيقة جداً
+            final sys = mq.textScaler.scale(1).clamp(.85, 1.0);
+            final fit = mq.size.width < 360 ? .92 : 1.0;
+            // التابلت: المحتوى في عمود بعرض مريح في النص (مثل نسخة الويب)
+            const maxW = 600.0;
+            final wide = mq.size.width > maxW + 40;
+            Widget w = MediaQuery(data: mq.copyWith(textScaler: TextScaler.linear(sys * fit), size: wide ? Size(maxW, mq.size.height) : mq.size), child: child!);
+            if (wide) {
+              final p = P(Theme.of(c).brightness == Brightness.dark);
+              w = DecoratedBox(
+                decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [p.sky1, p.sky2, p.haze, p.sand, p.sand2], stops: const [0, .22, .44, .68, 1])),
+                child: Center(child: SizedBox(width: maxW, child: ClipRect(child: w))),
+              );
+            }
+            return w;
+          },
           home: const Shell(),
         );
       },
@@ -140,6 +165,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.resumed) {
+      hideNavBar();
       _lastMinute = -1;
       Locator.check(context);
       setState(() {});
@@ -326,4 +352,12 @@ class _TabBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/* أزرار النظام تحت (رجوع/الرئيسية/القائمة) مخفية، وشريط الساعة فوق ظاهر */
+Timer? _navT;
+int _navHidAt = 0;
+void hideNavBar() {
+  _navHidAt = DateTime.now().millisecondsSinceEpoch;
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: [SystemUiOverlay.top]);
 }

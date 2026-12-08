@@ -9,6 +9,7 @@ import 'core.dart';
 import 'icons.dart';
 import 'location.dart';
 import 'remote.dart';
+import 'screens/moon.dart';
 import 'screens/moon_mini.dart';
 import 'screens/prayer.dart';
 import 'screens/qibla.dart';
@@ -107,7 +108,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     Future<void> shot(String n, [int wait = 1800]) async {
       await Future.delayed(Duration(milliseconds: wait));
       debugPrint('FALAQSHOT $n');
-      await Future.delayed(const Duration(milliseconds: 1200));
+      await Future.delayed(const Duration(milliseconds: 3500));
     }
 
     for (final th in ['light', 'dark']) {
@@ -116,7 +117,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       for (final t in _tabs) {
         Shell.tab.value = t;
         await shot('$t-$th');
-        if (t == 'settings' || t == 'prayer') {
+        if (t == 'settings' || t == 'prayer' || t == 'moon') {
           _scroll.jumpTo(_scroll.position.maxScrollExtent);
           await shot('$t-$th-2');
         }
@@ -192,7 +193,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       case 'azkar':
         view = const SoonView(kind: 'azkar');
       case 'moon':
-        view = const SoonView(kind: 'moon');
+        view = const MoonView();
       case 'settings':
         view = const SettingsView();
       default:

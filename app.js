@@ -1,7 +1,7 @@
 /* فلق | FALAQ — واجهة التطبيق */
 (function () {
   'use strict';
-  const VERSION = '2.4.1';
+  const VERSION = '2.4.2';
   const A = window.Astro;
   const $ = s => document.querySelector(s);
   const DAY = 864e5;
@@ -1032,6 +1032,27 @@
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
+
+  /* زر الرجوع في أندرويد (لما فلق مضاف للشاشة الرئيسية) — مثل نسخة Google Play:
+     يقفل النافذة المفتوحة، ومن أي تبويب يرجّع للصلاة، ومن الصلاة يسأل قبل الخروج */
+  (() => {
+    const sa = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (!sa || /iphone|ipad|ipod/i.test(navigator.userAgent)) return;
+    let leaving = false;
+    const arm = () => { try { history.pushState({ falaqBack: 1 }, ''); } catch (e) {} };
+    arm();
+    window.addEventListener('popstate', () => {
+      if (leaving) return;
+      if ($('#sheetBg').classList.contains('on')) { closeSheet(); return arm(); }
+      if (current !== 'prayer') { show('prayer'); return arm(); }
+      arm();
+      sheet('<h2 style="text-align:center">' + (isEn() ? 'Leave FALAQ?' : 'تطلع من فلق؟') + '</h2>' +
+        '<button class="link-btn primary" id="exStay">' + (isEn() ? 'Stay' : 'لا، أبقى') + '</button><button class="link-btn" id="exGo">' + (isEn() ? 'Exit' : 'اطلع') + '</button>', () => {
+        $('#exStay').onclick = closeSheet;
+        $('#exGo').onclick = () => { leaving = true; closeSheet(); history.go(-2); setTimeout(() => { try { window.close(); } catch (e) {} }, 300); };
+      });
+    });
+  })();
 
   function renderAll() {
     renderLoc(); renderHead(); renderPrayer(); renderSettings();

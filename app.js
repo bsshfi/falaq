@@ -1,7 +1,7 @@
 /* فلق | FALAQ — واجهة التطبيق */
 (function () {
   'use strict';
-  const VERSION = '2.4.2';
+  const VERSION = '2.4.3';
   const A = window.Astro;
   const $ = s => document.querySelector(s);
   const DAY = 864e5;
@@ -1093,6 +1093,9 @@
     try { await navigator.clipboard.writeText(text); toast(L('shareCopied')); } catch (e) { toast(APP_URL); }
   }
   $('#setShare').onclick = shareApp;
+  // تقييم فلق في Google Play — يظهر في أندرويد فقط (نسخة الآيفون ما نزلت في App Store للحين)
+  if (isIOS()) $('#setRate').hidden = true;
+  $('#setRate').onclick = () => window.open('https://play.google.com/store/apps/details?id=com.wamdarc.falaq', '_blank', 'noopener');
   $('#setContact').onclick = () => { location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(L('mailSubject') + ' v' + VERSION); };
   $('#setPrivacy').onclick = async () => {
     let body = '';

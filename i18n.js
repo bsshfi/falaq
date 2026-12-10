@@ -261,7 +261,7 @@
   /* 2.1: الوقت بعد الأذان، التاريخان، حول التطبيق */
   Object.assign(root.I18N.ar.s, {
     curPrayer: 'حان وقت الصلاة', elapsedOn: n => 'مضى على ' + n, nextIn: n => 'التالية: ' + n,
-    gAbout: 'فلق | FALAQ', aboutApp: 'حول التطبيق', shareApp: 'مشاركة التطبيق', contactUs: 'تواصل معنا', privacy: 'سياسة الخصوصية',
+    gAbout: 'فلق | FALAQ', aboutApp: 'حول التطبيق', shareApp: 'مشاركة التطبيق', rateApp: 'قيّم فلق', contactUs: 'تواصل معنا', privacy: 'سياسة الخصوصية',
     aboutTag: 'السماء أقرب', done: 'تم', close: 'إغلاق', loadFail: 'تعذّر الفتح، حاول مرة ثانية',
     aboutP1: 'فلق يجمع لك ما تحتاجه من السماء في مكان واحد: مواقيت الصلاة، واتجاه القبلة، والقمر ومنازله، وحساب النجوم والمواسم، وأذكار اليوم.',
     aboutP2: 'كل الحسابات تتم على جوالك، فيعمل بدون إنترنت، وبدون حساب ولا إعلانات.',
@@ -271,7 +271,7 @@
   });
   Object.assign(root.I18N.en.s, {
     curPrayer: 'Prayer time', elapsedOn: n => 'Since ' + n, nextIn: n => 'Next: ' + n,
-    gAbout: 'فلق | FALAQ', aboutApp: 'About', shareApp: 'Share the app', contactUs: 'Contact us', privacy: 'Privacy Policy',
+    gAbout: 'فلق | FALAQ', aboutApp: 'About', shareApp: 'Share the app', rateApp: 'Rate FALAQ', contactUs: 'Contact us', privacy: 'Privacy Policy',
     aboutTag: 'The sky, closer', done: 'Done', close: 'Close', loadFail: "Couldn't open, please try again",
     aboutP1: 'FALAQ brings what you need from the sky into one place: prayer times, the qibla, the moon and its mansions, the Najdi stars and seasons, and daily adhkar.',
     aboutP2: 'Everything is calculated on your phone, so it works offline, with no account and no ads.',

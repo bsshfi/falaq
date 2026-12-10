@@ -123,7 +123,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (!mounted) return;
       _afterUpdateToast();
       if (!demo) {
-        await Notify.askOnce();
+        await Notify.askOnce(context);
+        if (!mounted) return;
         Notify.reschedule();
         Notify.tapped.addListener(_onNotif);
         _onNotif();

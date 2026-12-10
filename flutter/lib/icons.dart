@@ -24,3 +24,5 @@ const setInstall = (0xFFFF9A3D, 0xFFD9620C, r'''<svg viewBox="0 0 24 24" fill="n
 const setUpdate = (0xFF5AC8FA, 0xFF2C7FD6, r'''<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/></svg>''');
 const ic_sunr = r'''<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 21a9 9 0 0 1 18 0"/><path d="M3 25h26"/><path d="M16 5v4M6.2 9.6l2.6 2.6M25.8 9.6l-2.6 2.6"/></svg>''';
 const ic_pin = r'''<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>''';
+
+const setRate = (0xFFFFD86B, 0xFFF2A81D, r'''<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>''');

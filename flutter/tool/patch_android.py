@@ -18,7 +18,7 @@ if 'permission.AD_ID' not in s:
     s = s.replace('<application', '<uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>\n    <application', 1)
 # روابط البريد والمتصفح (Android 11+)
 if '<queries>' in s and 'mailto' not in s:
-    s = s.replace('<queries>', '<queries>\n        <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent>\n        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>', 1)
+    s = s.replace('<queries>', '<queries>\n        <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent>\n        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>\n        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="market"/></intent>', 1)
 # 🔔 تنبيهات الأذان المجدولة على الجوال (flutter_local_notifications): الصلاحيات + المستقبلات (تبقى بعد إعادة التشغيل)
 for perm in ['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.SCHEDULE_EXACT_ALARM']:
     if perm not in s:

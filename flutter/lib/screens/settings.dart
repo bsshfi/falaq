@@ -14,6 +14,15 @@ import '../theme.dart';
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
 
+  /// تقييم فلق في Google Play (تطبيق المتجر، وإذا ما وُجد صفحة المتجر في المتصفح)
+  static Future<void> rate() async {
+    const id = 'com.wamdarc.falaq';
+    try {
+      if (await launchUrl(Uri.parse('market://details?id=$id'), mode: LaunchMode.externalApplication)) return;
+    } catch (_) {}
+    await launchUrl(Uri.parse('https://play.google.com/store/apps/details?id=$id'), mode: LaunchMode.externalApplication);
+  }
+
   static Future<void> share(BuildContext context) => SharePlus.instance.share(ShareParams(text: app.L('shareText')));
 
   static void about(BuildContext context) {
@@ -100,11 +109,12 @@ class SettingsView extends StatelessWidget {
       _Group(app.L('gCalc'), [
         _Row(
           label: app.L('method'),
-          trail: Flexible(
+          trail: Expanded(
+            flex: 7,
             child: GestureDetector(
               onTap: () => _pickMethod(context),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Flexible(child: Text(app.m('methods', s.method), textAlign: TextAlign.end, maxLines: 2, style: ts(14.5, c: p.dim))),
+              child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                Flexible(child: Text(app.m('methods', s.method), textAlign: TextAlign.end, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(14.5, c: p.dim))),
                 const SizedBox(width: 4),
                 Icon(Icons.unfold_more_rounded, size: 18, color: p.dim),
               ]),
@@ -128,6 +138,7 @@ class SettingsView extends StatelessWidget {
       _Group(app.L('gAbout'), [
         _Row(icon: setAbout, label: app.L('aboutApp'), trail: chev, onTap: () => about(context)),
         _Row(icon: setShare, label: app.L('shareApp'), trail: chev, onTap: () => share(context)),
+        _Row(icon: setRate, label: app.L('rateApp'), trail: chev, onTap: rate),
         _Row(
             icon: setContact,
             label: app.L('contactUs'),

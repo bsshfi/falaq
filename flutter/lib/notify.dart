@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'core.dart';
+import 'theme.dart';
 
 class Notify {
   static final _p = FlutterLocalNotificationsPlugin();
@@ -91,13 +92,35 @@ class Notify {
     }
   }
 
-  /// أول فتح: نطلب الإذن مرة وحدة، ولو وافق تتفعل كل الصلوات (إلا الشروق) — مثل الويب
-  static Future<void> askOnce() async {
+  /// أول فتح: نافذة «أهلاً بك في فلق» مثل الويب، ولو ضغط «ابدأ» نطلب الإذن وتتفعل كل الصلوات (إلا الشروق)
+  static Future<void> askOnce(BuildContext context) async {
     try {
       final sp = await SharedPreferences.getInstance();
-      if (sp.getBool('ntfAsked') == true) return;
+      if (sp.getBool('ntfAsked') == true || app.S.notify['on'] == true) return;
+      if (await allowed()) {
+        // الإذن موجود من قبل (مثلاً تحديث): نفعّل بدون ما نسأل
+        await sp.setBool('ntfAsked', true);
+        app.S.notify['on'] = true;
+        app.save();
+        return;
+      }
+      if (!context.mounted) return;
       await sp.setBool('ntfAsked', true);
-      if (await ask()) {
+      final go = await openSheet<bool>(context, (c) {
+        final p = pal(c);
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const SizedBox(height: 6),
+          Center(child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset('assets/brand/icon.png', width: 72, height: 72))),
+          const SizedBox(height: 12),
+          Text(app.L('wlTitle'), textAlign: TextAlign.center, style: ts(21, w: FontWeight.w700, c: p.fg)),
+          const SizedBox(height: 8),
+          Text(app.L('wlText'), textAlign: TextAlign.center, style: ts(14.5, c: p.dim, h: 1.8)),
+          const SizedBox(height: 16),
+          LinkBtn(app.L('wlGo'), primary: true, onTap: () => Navigator.pop(c, true)),
+          LinkBtn(app.L('later'), inSheet: true, onTap: () => Navigator.pop(c, false)),
+        ]);
+      });
+      if (go == true && await ask()) {
         app.S.notify['on'] = true;
         app.save();
         await test();

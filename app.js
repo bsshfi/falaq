@@ -1,7 +1,7 @@
 /* فلق | FALAQ — واجهة التطبيق */
 (function () {
   'use strict';
-  const VERSION = '2.4.1';
+  const VERSION = '2.4.3';
   const A = window.Astro;
   const $ = s => document.querySelector(s);
   const DAY = 864e5;
@@ -1033,6 +1033,27 @@
   }
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
 
+  /* زر الرجوع في أندرويد (لما فلق مضاف للشاشة الرئيسية) — مثل نسخة Google Play:
+     يقفل النافذة المفتوحة، ومن أي تبويب يرجّع للصلاة، ومن الصلاة يسأل قبل الخروج */
+  (() => {
+    const sa = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (!sa || /iphone|ipad|ipod/i.test(navigator.userAgent)) return;
+    let leaving = false;
+    const arm = () => { try { history.pushState({ falaqBack: 1 }, ''); } catch (e) {} };
+    arm();
+    window.addEventListener('popstate', () => {
+      if (leaving) return;
+      if ($('#sheetBg').classList.contains('on')) { closeSheet(); return arm(); }
+      if (current !== 'prayer') { show('prayer'); return arm(); }
+      arm();
+      sheet('<h2 style="text-align:center">' + (isEn() ? 'Leave FALAQ?' : 'تطلع من فلق؟') + '</h2>' +
+        '<button class="link-btn primary" id="exStay">' + (isEn() ? 'Stay' : 'لا، أبقى') + '</button><button class="link-btn" id="exGo">' + (isEn() ? 'Exit' : 'اطلع') + '</button>', () => {
+        $('#exStay').onclick = closeSheet;
+        $('#exGo').onclick = () => { leaving = true; closeSheet(); history.go(-2); setTimeout(() => { try { window.close(); } catch (e) {} }, 300); };
+      });
+    });
+  })();
+
   function renderAll() {
     renderLoc(); renderHead(); renderPrayer(); renderSettings();
     if (current === 'moon') renderMoon();
@@ -1072,6 +1093,9 @@
     try { await navigator.clipboard.writeText(text); toast(L('shareCopied')); } catch (e) { toast(APP_URL); }
   }
   $('#setShare').onclick = shareApp;
+  // تقييم فلق في Google Play — يظهر في أندرويد فقط (نسخة الآيفون ما نزلت في App Store للحين)
+  if (isIOS()) $('#setRate').hidden = true;
+  $('#setRate').onclick = () => window.open('https://play.google.com/store/apps/details?id=com.wamdarc.falaq', '_blank', 'noopener');
   $('#setContact').onclick = () => { location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(L('mailSubject') + ' v' + VERSION); };
   $('#setPrivacy').onclick = async () => {
     let body = '';

@@ -23,6 +23,7 @@ dependencies:
   timezone: ">=0.9.4 <0.11.0"
   flutter_timezone: ">=3.0.1 <5.0.0"
   hijri: ^3.0.0
+  flutter_local_notifications: ">=19.0.0 <20.0.0"
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.1
@@ -43,6 +44,9 @@ flutter:
           weight: 600
         - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
           weight: 700
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Regular.ttf
 
 flutter_launcher_icons:
   android: true

@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../astro.dart' as A;
 import '../core.dart';
+import '../notify.dart';
 import '../icons.dart';
 import '../location.dart';
 import '../remote.dart';
@@ -91,6 +92,7 @@ class SettingsView extends StatelessWidget {
         _Row(label: app.L('timeFmt'), trail: Seg(items: [('0', app.L('h12')), ('1', app.L('h24'))], value: s.h24 ? '1' : '0', onChanged: (v) => set(() => s.h24 = v == '1'))),
         _Row(label: app.L('digits'), trail: Seg(items: const [('latn', '123'), ('arab', '١٢٣')], value: s.digits, onChanged: (v) => set(() => s.digits = v))),
       ]),
+      const NotifySettings(),
       _Group(app.L('gLocation'), [
         _Row(label: app.L('updateGps'), trail: Text(s.loc.source == 'default' ? app.L('defaultLoc') : app.locLabel(), style: ts(14, c: p.dim)), onTap: () => Locator.useGPS(context)),
         _Row(label: app.L('chooseCity'), trail: chev, onTap: () => Locator.openLocation(context)),
@@ -274,5 +276,148 @@ class WamdFooter extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+/// مفتاح تشغيل/إيقاف بشكل الويب (.switch)
+class WSwitch extends StatelessWidget {
+  final bool on;
+  final ValueChanged<bool>? onChanged;
+  const WSwitch(this.on, this.onChanged, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final p = pal(context);
+    return GestureDetector(
+      onTap: onChanged == null ? null : () => onChanged!(!on),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: 50,
+        height: 30,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(color: on ? arrow : p.line2, borderRadius: BorderRadius.circular(30)),
+        child: AnimatedAlign(
+          duration: const Duration(milliseconds: 200),
+          alignment: on ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+          child: Container(
+            width: 24,
+            height: 24,
+            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x4D000000), blurRadius: 3, offset: Offset(0, 1))]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// الإشعارات — نفس أقسام الويب (الإشعارات، الأذان، قبل الأذان، تذكيرات)، لكنها تُجدول على الجوال نفسه
+class NotifySettings extends StatefulWidget {
+  const NotifySettings({super.key});
+  @override
+  State<NotifySettings> createState() => _NotifySettingsState();
+}
+
+class _NotifySettingsState extends State<NotifySettings> with WidgetsBindingObserver {
+  bool? _allowed;
+  bool _busy = false;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) _check();
+  }
+
+  Future<void> _check() async {
+    final a = await Notify.allowed();
+    if (mounted) setState(() => _allowed = a);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = pal(context);
+    final n = app.S.notify;
+    final pr = n['prayers'] as Map, r = n['rem'] as Map;
+    final on = n['on'] == true && _allowed == true;
+    final blocked = n['on'] == true && _allowed == false;
+    void set(void Function() f) {
+      f();
+      app.save();
+      Notify.reschedule();
+    }
+
+    Future<void> toggle(bool v) async {
+      if (!v) {
+        set(() => n['on'] = false);
+        await Notify.cancelAll();
+        return;
+      }
+      setState(() => _busy = true);
+      final ok = await Notify.ask();
+      _allowed = ok;
+      _busy = false;
+      if (ok) {
+        set(() => n['on'] = true);
+        await Notify.test();
+      } else {
+        set(() => n['on'] = true); // يظهر تنبيه «مرفوضة» مع الطريقة
+      }
+      if (mounted) setState(() {});
+    }
+
+    final note = _busy
+        ? app.L('ntfWorking')
+        : blocked
+            ? app.L('ntfBlocked')
+            : on
+                ? (app.en
+                    ? 'Notifications use your phone\'s default sound. They are scheduled on your phone itself, and your location is never sent anywhere.'
+                    : 'الإشعارات بنغمة جوالك الافتراضية، وتُجدول على جوالك نفسه بدون إرسال موقعك لأي مكان.')
+                : app.L('ntfOffNote');
+
+    Widget sw(String label, bool v, ValueChanged<bool> f, {String? sub}) => _Row(label: label, sub: sub, trail: WSwitch(v, f), onTap: () => f(!v));
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _Group(app.L('gNotify'), [sw(app.L('ntfOn'), on, _busy ? (_) {} : toggle)]),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+        child: GestureDetector(
+          onTap: blocked ? () => Notify.ask().then((_) => _check()) : null,
+          child: Text(note, style: ts(12.5, c: blocked ? p.accent : p.dim, h: 1.6)),
+        ),
+      ),
+      if (on) ...[
+        _Group(app.L('gAdhan'), [
+          for (final k in const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) sw(app.prayer(k), pr[k] == true, (v) => set(() => pr[k] = v)),
+          sw(app.prayer('sunrise'), pr['sunrise'] == true, (v) => set(() => pr['sunrise'] = v), sub: app.L('sunriseSub')),
+        ]),
+        _Group(app.L('gPre'), [
+          _Row(
+            label: app.L('preLbl'),
+            trail: Seg(
+              items: [('0', app.L('off')), ('5', app.num(5)), ('10', app.num(10)), ('15', app.num(15))],
+              value: '${r['pre'] ?? 0}',
+              onChanged: (v) => set(() => r['pre'] = int.parse(v)),
+            ),
+          ),
+        ]),
+        Padding(padding: const EdgeInsets.fromLTRB(8, 8, 8, 0), child: Text(app.L('preNote'), style: ts(12.5, c: p.dim, h: 1.6))),
+        _Group(app.L('gRem'), [
+          sw(app.L('remAzkarM'), r['azkarM'] == true, (v) => set(() => r['azkarM'] = v), sub: app.L('remAzkarMSub')),
+          sw(app.L('remAzkarE'), r['azkarE'] == true, (v) => set(() => r['azkarE'] = v), sub: app.L('remAzkarESub')),
+          sw(app.L('remKahf'), r['kahf'] == true, (v) => set(() => r['kahf'] = v), sub: app.L('remKahfSub')),
+          sw(app.L('remWhite'), r['white'] == true, (v) => set(() => r['white'] = v), sub: app.L('remWhiteSub')),
+        ]),
+      ],
+    ]);
   }
 }

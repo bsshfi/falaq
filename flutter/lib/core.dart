@@ -136,9 +136,12 @@ class App extends ChangeNotifier {
     }
   }
 
+  /// يُنادى بعد كل حفظ (تعيد فيه جدولة التنبيهات)
+  static VoidCallback? onSave;
   void save() {
     _p.setString('falaq', jsonEncode(S.toJson()));
     notifyListeners();
+    onSave?.call();
   }
 
   void setLang(String l) {

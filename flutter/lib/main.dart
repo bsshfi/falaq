@@ -9,12 +9,13 @@ import 'core.dart';
 import 'icons.dart';
 import 'location.dart';
 import 'remote.dart';
+import 'screens/azkar.dart';
 import 'screens/moon.dart';
+import 'notify.dart';
 import 'screens/moon_mini.dart';
 import 'screens/prayer.dart';
 import 'screens/qibla.dart';
 import 'screens/settings.dart';
-import 'screens/soon.dart';
 import 'theme.dart';
 import 'wamd_stats.dart';
 
@@ -33,6 +34,10 @@ Future<void> main() async {
     _navT = Timer(const Duration(seconds: 3), hideNavBar);
   });
   if (!demo) WamdStats.start('falaq');
+  // التنبيهات: تتجدول من جديد بعد أي تغيير في الإعدادات أو الموقع
+  App.onSave = Notify.reschedule;
+  if (!demo) await Notify.init();
+  AzkarView.load();
   runApp(const FalaqApp());
 }
 
@@ -117,9 +122,31 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       await Locator.check(context);
       if (!mounted) return;
       _afterUpdateToast();
+      if (!demo) {
+        await Notify.askOnce();
+        Notify.reschedule();
+        Notify.tapped.addListener(_onNotif);
+        _onNotif();
+      }
+      if (!mounted) return;
       Remote.check(context);
       if (demo) _demoTour();
     });
+  }
+
+  /// فتح القسم المناسب لما يضغط على إشعار
+  void _onNotif() {
+    final t = Notify.tapped.value;
+    if (t == null) return;
+    Notify.tapped.value = null;
+    if (t.startsWith('azkar:')) {
+      AzkarView.cat.value = t.substring(6);
+      Shell.tab.value = 'azkar';
+    } else if (t == 'moon') {
+      Shell.tab.value = 'moon';
+    } else {
+      Shell.tab.value = 'prayer';
+    }
   }
 
   void _afterUpdateToast() {
@@ -167,6 +194,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (s == AppLifecycleState.resumed) {
       hideNavBar();
       _lastMinute = -1;
+      if (!demo) Notify.reschedule();
       Locator.check(context);
       setState(() {});
     }
@@ -217,7 +245,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       case 'qibla':
         view = const QiblaView();
       case 'azkar':
-        view = const SoonView(kind: 'azkar');
+        view = const AzkarView();
       case 'moon':
         view = const MoonView();
       case 'settings':

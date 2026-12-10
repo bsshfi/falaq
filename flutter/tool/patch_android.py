@@ -19,6 +19,22 @@ if 'permission.AD_ID' not in s:
 # روابط البريد والمتصفح (Android 11+)
 if '<queries>' in s and 'mailto' not in s:
     s = s.replace('<queries>', '<queries>\n        <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent>\n        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>', 1)
+# 🔔 تنبيهات الأذان المجدولة على الجوال (flutter_local_notifications): الصلاحيات + المستقبلات (تبقى بعد إعادة التشغيل)
+for perm in ['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.SCHEDULE_EXACT_ALARM']:
+    if perm not in s:
+        s = s.replace('<application', f'<uses-permission android:name="{perm}"/>\n    <application', 1)
+if 'ScheduledNotificationReceiver' not in s:
+    rc = '''        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+'''
+    s = s.replace('</application>', rc + '    </application>', 1)
 open(man, 'w', encoding='utf-8').write(s)
 
 shutil.copy(os.path.join(T, 'falaq-test.keystore'), os.path.join(A, 'app', 'falaq-test.keystore'))
@@ -43,6 +59,14 @@ if 'falaq-test.keystore' not in t:
     buildTypes {''', 1)
     t = t.replace('signingConfig = signingConfigs.getByName("debug")', 'signingConfig = if (System.getenv("FALAQ_PLAY") == "1") signingConfigs.getByName("upload") else signingConfigs.getByName("falaq")')
 t = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 23', t)
+# مكتبة الإشعارات تحتاج core library desugaring
+if 'isCoreLibraryDesugaringEnabled' not in t:
+    t = re.sub(r'compileOptions\s*\{', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', t, count=1)
+if 'desugar_jdk_libs' not in t:
+    if re.search(r'^dependencies\s*\{', t, re.M):
+        t = re.sub(r'^dependencies\s*\{', 'dependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")', t, count=1, flags=re.M)
+    else:
+        t += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")\n}\n'
 open(g, 'w', encoding='utf-8').write(t)
 if 'falaq-test.keystore' not in t or 'FALAQ_PLAY' not in t:
     raise SystemExit('✗ gradle patch failed')

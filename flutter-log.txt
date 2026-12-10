@@ -1,0 +1,20 @@
+--------- beginning of main
+12-10 15:08:22.592  5149  5179 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-10 15:08:35.504  5149  5149 I flutter : FALAQSHOT prayer-light
+12-10 15:08:40.806  5149  5149 I flutter : FALAQSHOT prayer-light-2
+12-10 15:08:46.108  5149  5149 I flutter : FALAQSHOT qibla-light
+12-10 15:08:51.410  5149  5149 I flutter : FALAQSHOT azkar-light
+12-10 15:08:56.712  5149  5149 I flutter : FALAQSHOT moon-light
+12-10 15:09:02.014  5149  5149 I flutter : FALAQSHOT moon-light-2
+12-10 15:09:07.316  5149  5149 I flutter : FALAQSHOT settings-light
+12-10 15:09:12.618  5149  5149 I flutter : FALAQSHOT settings-light-2
+12-10 15:09:17.946  5149  5149 I flutter : FALAQSHOT prayer-dark
+12-10 15:09:23.248  5149  5149 I flutter : FALAQSHOT prayer-dark-2
+12-10 15:09:28.550  5149  5149 I flutter : FALAQSHOT qibla-dark
+12-10 15:09:33.852  5149  5149 I flutter : FALAQSHOT azkar-dark
+12-10 15:09:39.154  5149  5149 I flutter : FALAQSHOT moon-dark
+12-10 15:09:44.456  5149  5149 I flutter : FALAQSHOT moon-dark-2
+12-10 15:09:49.759  5149  5149 I flutter : FALAQSHOT settings-dark
+12-10 15:09:55.063  5149  5149 I flutter : FALAQSHOT settings-dark-2
+12-10 15:10:01.366  5149  5149 I flutter : FALAQSHOT month
+12-10 15:10:04.867  5149  5149 I flutter : FALAQSHOT done
